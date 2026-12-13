@@ -1,0 +1,38 @@
+# FLUX.1 Kontext [pro] edit prompts, one per adverse condition.
+# Kontext prompting pattern: state the change, then name what must stay fixed.
+# Box labels are copied unchanged from the source image, so the prompts insist on
+# identical ship position, size and count. verify_labels.py checks that this held.
+#
+# STATUS: not yet validated against the live API (no BFL_API_KEY and api.bfl.ai
+# unreachable from the environment that wrote this). Step 1 of the brief asks for
+# one manual call to validate them; run:
+#   python -m src.flux_augment --single path/to/boat.jpg --conditions fog
+
+model: flux-kontext-pro
+endpoint: https://api.bfl.ai/v1/flux-kontext-pro
+# Fixed seed so reruns produce the same edit (and the cache key stays stable).
+seed: 42
+output_format: jpeg
+aspect_ratio: "16:9"   # SeaShips frames are 1920x1080
+safety_tolerance: 2
+# Price per output image in USD, used for the cost estimate in flux_log.csv.
+# Take it from https://bfl.ai/pricing at run time and update this value;
+# the log records the value used so the estimate is traceable.
+usd_per_image: null
+
+conditions:
+  fog: >-
+    Add dense sea fog to this scene, reducing visibility and washing out distant
+    colors to grey. Keep every ship exactly where it is, with the same size, shape,
+    orientation and count. Do not add, remove or move any vessel. Keep the camera
+    framing identical.
+  night: >-
+    Change the time of day to night: dark sky, dark water, ships lit only by their
+    navigation and deck lights and faint ambient light. Keep every ship exactly where
+    it is, with the same size, shape, orientation and count. Do not add, remove or
+    move any vessel. Keep the camera framing identical.
+  rough_sea: >-
+    Make the sea rough and stormy: high waves, whitecaps, spray and an overcast
+    stormy sky. Keep every ship exactly where it is, with the same size, shape,
+    orientation and count. Do not add, remove or move any vessel. Keep the camera
+    framing identical.

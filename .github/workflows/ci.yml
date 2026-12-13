@@ -1,0 +1,26 @@
+name: ci
+
+on: [push, pull_request]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install (CPU torch)
+        run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Ruff
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Unit tests
+        run: pytest tests/test_units.py -q
+      - name: Smoke test (1-epoch train on coco8, CPU)
+        run: pytest tests/test_smoke.py -q

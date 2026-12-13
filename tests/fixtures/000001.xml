@@ -1,0 +1,12 @@
+<annotation>
+  <filename>000001.jpg</filename>
+  <size><width>1920</width><height>1080</height><depth>3</depth></size>
+  <object>
+    <name>container ship</name>
+    <bndbox><xmin>100</xmin><ymin>400</ymin><xmax>500</xmax><ymax>600</ymax></bndbox>
+  </object>
+  <object>
+    <name>fishing boat</name>
+    <bndbox><xmin>1800</xmin><ymin>500</ymin><xmax>2000</xmax><ymax>560</ymax></bndbox>
+  </object>
+</annotation>

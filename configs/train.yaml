@@ -1,0 +1,12 @@
+# Shared training settings. Baseline and augmented runs read this same file;
+# train.py refuses to override any of it per variant. Only the training data differs.
+model: yolo26n.pt
+epochs: 100
+imgsz: 640
+batch: 16
+seed: 0
+deterministic: true
+patience: 30
+optimizer: auto
+workers: 4
+# Ultralytics' default augmentations stay on for both runs.
