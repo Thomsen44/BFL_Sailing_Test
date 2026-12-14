@@ -13,7 +13,7 @@ endpoint: https://api.bfl.ai/v1/flux-kontext-pro
 # Fixed seed so reruns produce the same edit (and the cache key stays stable).
 seed: 42
 output_format: jpeg
-aspect_ratio: "16:9"   # SeaShips frames are 1920x1080
+aspect_ratio: "16:9"   # match the source frames (full-HD video); check yours
 safety_tolerance: 2
 # Price per output image in USD, used for the cost estimate in flux_log.csv.
 # Take it from https://bfl.ai/pricing at run time and update this value;

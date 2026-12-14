@@ -1,7 +1,9 @@
 """Evaluate baseline and augmented weights on the same real test set, overall and per condition.
 
 Conditions of real test images come from, in order of preference:
-  1. --conditions-csv  (columns: image, condition) - hand tags, the trustworthy option
+  1. --conditions-csv  (columns: image, condition[, method]); defaults to
+     configs/test_conditions.csv, which prepare_data.py writes for SMD from the dataset's
+     own recording names (method=filename). Hand tags work the same way (method=manual).
   2. a brightness/contrast heuristic (night = dark, haze = low contrast, else clear),
      written to results/test_conditions.csv with method=heuristic so it is never mistaken
      for ground truth.
@@ -40,7 +42,8 @@ def heuristic_condition(path: Path, dark_v: float = 60.0, low_contrast: float = 
 def tag_conditions(images: list[Path], csv: Path | None) -> pd.DataFrame:
     if csv:
         df = pd.read_csv(csv)
-        df["method"] = "manual"
+        if "method" not in df:
+            df["method"] = "manual"
         missing = {p.name for p in images} - set(df["image"])
         if missing:
             raise SystemExit(f"{len(missing)} test images have no tag in {csv}")
@@ -68,7 +71,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Compare detectors on the real test set")
     ap.add_argument("--weights", nargs="+", required=True, help="name=path pairs")
     ap.add_argument("--data", type=Path, default=CONFIGS / "data.yaml")
-    ap.add_argument("--conditions-csv", type=Path)
+    default_tags = CONFIGS / "test_conditions.csv"
+    ap.add_argument(
+        "--conditions-csv", type=Path, default=default_tags if default_tags.exists() else None
+    )
     ap.add_argument("--expedition", type=Path, default=DATA / "expedition_test")
     ap.add_argument("--imgsz", type=int, default=load_yaml(CONFIGS / "train.yaml")["imgsz"])
     ap.add_argument("--samples", type=int, default=6, help="sample prediction images per model")

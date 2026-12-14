@@ -209,7 +209,7 @@ def select_images(train_dir: Path, limit: int, seed: int) -> list[Path]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="FLUX Kontext adverse-weather augmentation")
-    ap.add_argument("--train-dir", type=Path, default=DATA / "seaships" / "images" / "train")
+    ap.add_argument("--train-dir", type=Path, default=DATA / "smd" / "images" / "train")
     ap.add_argument("--single", type=Path, help="edit one image (step-1 prompt check)")
     ap.add_argument("--limit", type=int, default=300)
     ap.add_argument("--conditions", nargs="+", default=None)

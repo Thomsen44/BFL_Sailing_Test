@@ -21,6 +21,6 @@ jobs:
           ruff check .
           ruff format --check .
       - name: Unit tests
-        run: pytest tests/test_units.py -q
+        run: pytest tests/test_units.py tests/test_smd.py -q
       - name: Smoke test (1-epoch train on coco8, CPU)
         run: pytest tests/test_smoke.py -q

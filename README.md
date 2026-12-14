@@ -3,16 +3,20 @@
 **Question:** do FLUX.1 Kontext–generated adverse-weather images (fog, night, rough sea)
 improve a YOLO26 ship detector on *real* footage?
 
-**Status (2026-12-13): pipeline built and tested; experiment not yet run.** All code is
-written and tested (unit tests and a 1-epoch CPU smoke test pass), but no
-SeaShips training, FLUX generation or comparison has run yet: the environment that built it
-had no GPU, no `BFL_API_KEY`, and could not reach `api.bfl.ai` or a SeaShips download
-host. Every results section below says so instead of showing a number. Rule for this repo:
+**Status (2026-12-14): pipeline built and tested; experiment not yet run.** All code is
+written and tested (unit tests, SMD conversion tests and a 1-epoch CPU smoke test pass;
+CI green on GitHub Actions), but no training, FLUX generation or comparison has run yet:
+the environment that built it had no GPU, no `BFL_API_KEY`, could not reach `api.bfl.ai`,
+and had none of the dataset's videos. Every results section below says so instead of showing a number. Rule for this repo:
 **every number comes from a run in this repo, with the command that produced it.**
 
 ## Summary
 
-A fine-tuned `yolo26n.pt` on real SeaShips frames (baseline) is compared with the same model
+Dataset: **Singapore Maritime Dataset (SMD)**, the brief's fallback to SeaShips. It has
+video with per-frame boxes and real hazy recordings (`*_Haze`), so the
+"adverse" test subset is real footage, labelled by the dataset authors' own recording names.
+
+A fine-tuned `yolo26n.pt` on real SMD frames (baseline) is compared with the same model
 and identical hyperparameters trained on real frames **plus** FLUX Kontext edits of ~300
 training images in three adverse conditions. Edits whose ships moved are filtered out by a
 label-consistency check before training. Both models are scored on the same held-out real
@@ -22,7 +26,7 @@ test set (never edited, never trained on), overall and split by condition.
 
 ```mermaid
 flowchart LR
-    A[SeaShips VOC<br/>1920x1080, 6 classes] -->|prepare_data.py<br/>block split 70/15/15, seed 0| B[(train / val / test<br/>YOLO format)]
+    A[SMD videos + .mat GT<br/>VIS onshore / onboard] -->|prepare_data.py<br/>every 5th frame, per-video split<br/>stratified clear/haze, seed 0| B[(train / val / test<br/>YOLO format)]
     B -->|train.py baseline| C[baseline best.pt]
     B -->|~300 train imgs| D[flux_augment.py<br/>Kontext pro: fog, night, rough_sea<br/>submit → poll → download<br/>cache + backoff + cost log]
     D --> E[(data/synthetic<br/>labels copied)]
@@ -56,8 +60,10 @@ export $(grep -v '^#' .env | xargs)
 # 1. validate prompts on one image (writes data/kontext_check/)
 python -m src.flux_augment --single path/to/boat.jpg --conditions fog night rough_sea
 
-# 2. data  (SeaShips zip URL from the dataset authors; or extract to data/raw yourself)
-python -m src.prepare_data --raw data/raw [--url <SeaShips zip url>]
+# 2. data: extract SMD to data/raw/SMD (folders VIS_Onshore/, VIS_Onboard/, NIR/,
+#    each with Videos/ and ObjectGT/). One class "vessel" by default; --classes types
+#    keeps ferry / vessel-ship / speed boat / boat / kayak / sail boat.
+python -m src.prepare_data --raw data/raw/SMD [--every 5] [--classes vessel]
 yolo val model=yolo26n.pt data=configs/data.yaml split=test     # sanity check
 
 # 3. baseline
@@ -86,9 +92,9 @@ Tests: `ruff check . && pytest` (CI runs the same on every push).
 
 | run | status |
 |---|---|
-| CI: ruff + 11 unit tests + smoke test | **passed locally** (CPU, Python 3.13; CI targets 3.11). Smoke test = 1-epoch YOLO26n train/val on Ultralytics' 8-image `coco8` sample; it checks the stack runs, not accuracy |
+| CI: ruff + unit tests + SMD tests + smoke test | **passed** on GitHub Actions (Python 3.11, CPU). Smoke test = 1-epoch YOLO26n train/val on Ultralytics' 8-image `coco8` sample; it checks the stack runs, not accuracy |
 | Step 1 Kontext prompt check | **not run**: no API key, `api.bfl.ai` unreachable. Prompts in `configs/flux_prompts.yaml` are untested |
-| Step 2 data split sizes | **not run**: SeaShips not reachable from the build environment |
+| Step 2 data split sizes | **not run on the real videos**. The converter was checked on one real SMD ground-truth file (`MVI_0801_VIS_OB_ObjectGT.mat`: 600 frames → 120 kept, 184 boxes) paired with a generated stand-in video, so box parsing is verified but the frames were not real |
 | Step 3 baseline metrics | **not run**: needs data + GPU |
 | Step 4 FLUX generation / cost | **not run** |
 | Step 5 label-check drop rate | **not run** |
@@ -115,10 +121,15 @@ filled in from bfl.ai/pricing on the day of the run. Cached reruns are logged at
   ship" with "baseline can't see in fog". Report it per condition. A follow-up worth doing: run
   the check with the baseline on the *original* image as a reference, or compare boxes by
   geometry (SSIM / optical flow around each box) instead of detector recall.
-- **Real adverse test images are scarce in SeaShips** (mostly daytime coastal video). Without
-  hand tags, `evaluate.py` labels test images with a brightness/contrast heuristic and marks
-  `condition_tags=heuristic` in the output. The adverse subset may be small; report its size
-  next to every number. The optional expedition set (`data/expedition_test/`, 100–150
+- **The real adverse test set is small.** SMD's adverse footage is a handful of `_Haze`
+  recordings. `prepare_data.py` splits by whole video and stratifies by condition, so haze
+  appears in train, val and test, but the haze test subset may be just one video. Report its
+  frame count next to every haze number, and treat it as a case study, not a benchmark.
+  `NIR` recordings are a different sensor (near-infrared), so they are off by default
+  (`--sources` adds them) and are not counted as "night".
+- **Frames from one video are highly correlated.** Keeping every 5th frame of 30 fps video
+  still yields near-duplicates, which inflates the frame count without adding much
+  information. The split is per video, so this cannot leak between train and test. The optional expedition set (`data/expedition_test/`, 100–150
   hand-labelled frames from Tom's sailing footage) is the real adverse test. **Not provided
   yet; the evaluation runs without it.**
 - **Kontext output resolution.** Kontext returns ~1 MP at the requested aspect ratio
@@ -131,9 +142,8 @@ filled in from bfl.ai/pricing on the day of the run. Cached reruns are logged at
 
 ## Dataset license
 
-**Not yet verified.** SeaShips (Shao et al., IEEE TMM 2018) is distributed by its authors for
-research use. The exact terms were not checked because the authors' site could not be reached
-from the build environment. Third-party mirrors (e.g. Roboflow Universe) list their own
-licenses (MIT, CC BY 4.0), which may not match the original. **Do not publish trained weights,
+**Not yet verified.** The Singapore Maritime Dataset is distributed by its authors for
+research use; its exact terms have not been checked yet, and the downloaded copy contains no
+license file. (SeaShips, the alternative `--dataset seaships` path, is unverified too.) **Do not publish trained weights,
 dataset images or FLUX edits of them (README samples, Hugging Face Space) until the original
 license is confirmed and recorded here.**
