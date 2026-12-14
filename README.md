@@ -51,6 +51,13 @@ flowchart LR
 
 ## Reproduce
 
+**Easiest: Colab.** Open `notebooks/run_pipeline.ipynb` in Colab (GPU runtime), add the
+`GITHUB_TOKEN` and `BFL_API_KEY` secrets, point `SMD_DRIVE` at the dataset on Drive and run
+all cells. Checkpoints, results and the FLUX cache are kept on Drive, so a disconnected
+session resumes where it stopped; FLUX spending only starts after you set `RUN_FLUX = True`.
+
+**Or by hand:**
+
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt            # GPU torch for steps 3, 5, 6
@@ -67,7 +74,7 @@ python -m src.prepare_data --raw data/raw/SMD [--every 5] [--classes vessel]
 yolo val model=yolo26n.pt data=configs/data.yaml split=test     # sanity check
 
 # 3. baseline
-python -m src.train --variant baseline
+python -m src.train --variant baseline          # add --resume after a disconnect
 
 # 4. FLUX edits (check the plan first; reruns are free thanks to the cache)
 python -m src.flux_augment --dry-run --limit 300

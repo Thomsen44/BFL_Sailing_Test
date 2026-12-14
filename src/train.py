@@ -34,6 +34,22 @@ def make_data_yaml(variant: str, base: Path, synthetic: Path) -> Path:
     return out
 
 
+def checkpoint_state(last: Path) -> str:
+    """'missing', 'finished' or 'unfinished'.
+
+    Ultralytics strips the optimizer from last.pt when a run ends (epoch=-1). Resuming such
+    a checkpoint does not fail: it silently starts a new run with default settings, which
+    would break the identical-settings rule, so we check before resuming.
+    """
+    if not last.exists():
+        return "missing"
+    import torch
+
+    ckpt = torch.load(last, map_location="cpu", weights_only=False)
+    done = ckpt.get("optimizer") is None or ckpt.get("epoch", -1) < 0
+    return "finished" if done else "unfinished"
+
+
 def metrics_row(m, variant: str, split: str) -> dict:
     return {
         "variant": variant,
@@ -51,21 +67,34 @@ def main() -> None:
     ap.add_argument("--data", type=Path, default=CONFIGS / "data.yaml")
     ap.add_argument("--synthetic", type=Path, default=DATA / "synthetic_verified")
     ap.add_argument("--device", default=None, help="e.g. 0 or cpu; default: auto")
+    ap.add_argument(
+        "--resume",
+        action="store_true",
+        help="continue from runs/<variant>/weights/last.pt if it exists "
+        "(same settings: Ultralytics restores the saved run arguments)",
+    )
     a = ap.parse_args()
 
     from ultralytics import YOLO
 
     cfg = load_yaml(CONFIGS / "train.yaml")
     data_yaml = make_data_yaml(a.variant, a.data, a.synthetic)
-    model = YOLO(cfg.pop("model"))
-    model.train(
-        data=str(data_yaml),
-        project=str(ROOT / "runs"),
-        name=a.variant,
-        exist_ok=True,
-        device=a.device,
-        **cfg,
-    )
+    base_model = cfg.pop("model")
+    last = ROOT / "runs" / a.variant / "weights" / "last.pt"
+    state = checkpoint_state(last)
+    if a.resume and state == "finished":
+        print(f"{last} is a finished run; skipping training, evaluating it")
+    elif a.resume and state == "unfinished":
+        YOLO(str(last)).train(resume=True)
+    else:
+        YOLO(base_model).train(
+            data=str(data_yaml),
+            project=str(ROOT / "runs"),
+            name=a.variant,
+            exist_ok=True,
+            device=a.device,
+            **cfg,
+        )
     best = ROOT / "runs" / a.variant / "weights" / "best.pt"
     m = YOLO(str(best)).val(
         data=str(data_yaml),
