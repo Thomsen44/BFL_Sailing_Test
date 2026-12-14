@@ -103,3 +103,32 @@ def test_build_smd_end_to_end(tmp_path, monkeypatch):
         lbl = out / "labels" / r.split / f"{r.video}_f00000.txt"
         assert len(lbl.read_text().splitlines()) == 2
     assert set(df.loc[df.condition == "haze", "split"]) == {"train", "val", "test"}
+
+
+def test_too_few_videos_fails_loudly(tmp_path):
+    """The first real Colab run: 5 onboard videos uploaded, but only 2 have object GT
+    (the other 3 ship with horizon GT only). That used to leave train empty and crash
+    later in training; now it stops at data prep and says why."""
+    from src import prepare_data
+
+    raw = tmp_path / "raw" / "VIS_Onboard"
+    objs = [(3, 10.0, 10.0, 50.0, 20.0)]
+    for stem in ["MVI_0790_VIS_OB", "MVI_0801_VIS_OB"]:
+        write_video(raw / "Videos" / f"{stem}.avi", 10)
+        write_gt(raw / "ObjectGT" / f"{stem}_ObjectGT.mat", [objs] * 10)
+    for stem in ["MVI_0789_VIS_OB", "MVI_0795_VIS_OB", "MVI_0804_VIS_OB"]:
+        write_video(raw / "Videos" / f"{stem}.avi", 10)
+    with pytest.raises(SystemExit, match="Need at least one video per split") as e:
+        prepare_data.build_smd(
+            tmp_path / "raw", tmp_path / "out", (0.7, 0.15, 0.15), 0, 5, ["VIS_Onboard"], "vessel"
+        )
+    assert "MVI_0789_VIS_OB: video but no GT file" in str(e.value)
+    assert not (tmp_path / "out").exists()  # nothing half-written
+
+
+def test_three_videos_fill_train_first():
+    vids = [smd.Video(f"v{i}", Path(), Path(), "VIS_Onboard", "clear") for i in range(3)]
+    a = smd.split_videos(vids, (0.7, 0.15, 0.15), 0, {v.stem: 100 for v in vids})
+    assert sorted(a.values()) == ["test", "train", "val"]
+    two = smd.split_videos(vids[:2], (0.7, 0.15, 0.15), 0, {v.stem: 100 for v in vids})
+    assert "train" in two.values()

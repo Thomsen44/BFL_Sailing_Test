@@ -130,6 +130,14 @@ def build_smd(
         raise SystemExit(f"no (video, GT) pairs under {raw} for sources {sources}: {problems}")
     gt_frames = {v.stem: len(smd.load_gt(v.gt)) // every for v in videos}
     assign = smd.split_videos(videos, ratios, seed, gt_frames)
+    counts = {s: sum(1 for v in assign.values() if v == s) for s in SPLITS}
+    if min(counts.values()) == 0:
+        listing = "\n  ".join(problems) or "(none)"
+        raise SystemExit(
+            f"Need at least one video per split, got {counts} from {len(videos)} usable "
+            f"video(s): {sorted(assign)}.\nA usable video has both a .avi and an "
+            f"_ObjectGT.mat file. Upload more videos and run again. Skipped:\n  {listing}"
+        )
     rows = []
     for v in videos:
         split = assign[v.stem]

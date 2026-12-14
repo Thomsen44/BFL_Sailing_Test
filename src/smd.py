@@ -122,10 +122,11 @@ def split_videos(videos: list[Video], ratios, seed: int, sizes: dict[str, int]) 
     """Assign whole videos to splits, stratified by condition.
 
     Within each condition, videos are shuffled with `seed` and each goes to the split that
-    is furthest below its frame target. Ties favour test, then val, so a condition with
-    three or more videos always has at least one video in every split.
+    is furthest below its frame target. Ties favour train, then test, then val, so the
+    first video of every condition trains, and a condition with three or more videos
+    has at least one video in every split.
     """
-    order = ("test", "val", "train")
+    order = ("train", "test", "val")
     share = dict(zip(("train", "val", "test"), ratios, strict=True))
     out: dict[str, str] = {}
     by_cond: dict[str, list[Video]] = {}
