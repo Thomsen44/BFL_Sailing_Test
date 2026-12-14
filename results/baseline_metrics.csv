@@ -1,0 +1,2 @@
+variant,split,mAP50,mAP50-95,precision,recall
+baseline,test,0.8013,0.4402,0.7916,0.7521

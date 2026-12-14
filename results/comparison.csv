@@ -1,0 +1,11 @@
+model,subset,images,condition_tags,mAP50,mAP50-95,precision,recall
+baseline,all,667,filename,0.8013,0.4402,0.7916,0.7521
+baseline,cond_clear,599,filename,0.8119,0.451,0.7898,0.7717
+baseline,cond_haze,68,filename,0.709,0.356,0.8477,0.6206
+baseline,adverse,68,filename,0.709,0.356,0.8477,0.6206
+baseline,clear,599,filename,0.8119,0.451,0.7898,0.7717
+augmented,all,667,filename,0.8053,0.456,0.7822,0.7578
+augmented,cond_clear,599,filename,0.8197,0.4641,0.7871,0.7762
+augmented,cond_haze,68,filename,0.6306,0.3748,0.599,0.5676
+augmented,adverse,68,filename,0.6306,0.3748,0.599,0.5676
+augmented,clear,599,filename,0.8197,0.4641,0.7871,0.7762

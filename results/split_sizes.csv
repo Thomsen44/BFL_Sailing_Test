@@ -1,0 +1,7 @@
+split,condition,images,boxes,seed,every,classes
+test,clear,599,4508,0,5,vessel
+test,haze,68,340,0,5,vessel
+train,clear,2657,18785,0,5,vessel
+train,haze,121,1012,0,5,vessel
+val,clear,552,3046,0,5,vessel
+val,haze,88,656,0,5,vessel

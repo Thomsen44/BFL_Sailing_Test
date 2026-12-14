@@ -1,0 +1,5 @@
+condition,total,kept,drop_rate
+fog,84,15,0.8214
+night,83,0,1.0
+rough_sea,85,2,0.9765
+ALL,252,17,0.9325

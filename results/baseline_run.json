@@ -1,0 +1,15 @@
+{
+  "train_config": {
+    "model": "yolo26n.pt",
+    "epochs": 10,
+    "imgsz": 640,
+    "batch": 16,
+    "seed": 0,
+    "deterministic": true,
+    "patience": 30,
+    "optimizer": "auto",
+    "workers": 4
+  },
+  "data_yaml": "/content/maritime-flux-detect/configs/data_baseline.yaml",
+  "weights": "runs/baseline/weights/best.pt"
+}

@@ -1,0 +1,2 @@
+variant,split,mAP50,mAP50-95,precision,recall
+augmented,test,0.8053,0.456,0.7822,0.7578
