@@ -3,10 +3,10 @@
 # Box labels are copied unchanged from the source image, so the prompts insist on
 # identical ship position, size and count. verify_labels.py checks that this held.
 #
-# STATUS: not yet validated against the live API (no BFL_API_KEY and api.bfl.ai
-# unreachable from the environment that wrote this). Step 1 of the brief asks for
-# one manual call to validate them; run:
-#   python -m src.flux_augment --single path/to/boat.jpg --conditions fog
+# STATUS: validated on the live API (2026-12-14 Colab run, results/flux_log.csv):
+# night keeps ship geometry, fog keeps it unless dense, rough_sea often moves ships.
+# Re-check one frame after any prompt change:
+#   python -m src.flux_augment --single path/to/boat.jpg --conditions fog night rough_sea
 
 model: flux-kontext-pro
 endpoint: https://api.bfl.ai/v1/flux-kontext-pro
