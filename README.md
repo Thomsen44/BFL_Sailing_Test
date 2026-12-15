@@ -370,3 +370,8 @@ videos, frames or annotation files, and no trained weights**. To reproduce, down
 its authors. If you are a rights holder and want an image removed, please open an issue.
 
 (SeaShips, the alternative `--dataset seaships` path, was not used in any run here.)
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). The MIT license
+covers the code only. It does not cover the SMD-derived images in `docs/img/` or the dataset itself (see above).
