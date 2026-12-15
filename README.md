@@ -339,7 +339,7 @@ All 17 kept edits come from onboard videos `MVI_0799` (15) and `MVI_0801` (2).
   models whose training sets differ by 0.6%. A fair test needs the full 100 epochs and several
   seeds per model, so the spread between seeds is known.
 - **No expedition set.** The optional expedition set (`data/expedition_test/`, 100–150
-  hand-labelled frames from Tom's sailing footage) is the real adverse test. **Not provided
+  hand-labelled frames from my own sailing footage) is the real adverse test. **Not provided
   yet; the evaluation runs without it.**
 - **Kontext output resolution.** With `aspect_ratio: "16:9"` requested, the edits came back
   at 1392×752 (≈1.85:1, about 1 MP), not 1920×1080. Kontext stretches the whole frame, so
@@ -349,12 +349,24 @@ All 17 kept edits come from onboard videos `MVI_0799` (15) and `MVI_0801` (2).
   point new integrations to FLUX.2 [pro]. The endpoint is a config value, but FLUX.2's request
   body may differ; check before switching.
 
-## Dataset license
+## Dataset and terms of use
 
-**Not yet verified.** The Singapore Maritime Dataset is distributed by its authors for
-research use; its exact terms have not been checked yet, and the downloaded copy contains no
-license file. (SeaShips, the alternative `--dataset seaships` path, is unverified too.) **Do not publish trained weights,
-dataset images or FLUX edits of them (README samples, Hugging Face Space) until the original
-license is confirmed and recorded here.** The FLUX edits shown in `docs/img/` are derived
-from SMD frames; they are fine in this private repo, but check the license before making the
-repo public.
+**Purpose.** This is a non-commercial research and portfolio project. It tests whether
+FLUX.1 Kontext edits can augment an image dataset with useful training data. No part of it is a
+product, and nothing here is offered for commercial use.
+
+**Data.** The [Singapore Maritime Dataset (SMD)](https://sites.google.com/site/dilipprasad/home/singapore-maritime-dataset)
+by D. K. Prasad et al. As far as I could find, neither the downloaded copy nor the dataset page states a license, so no
+explicit license terms are recorded here. If you use SMD, cite its authors:
+
+> D. K. Prasad, D. Rajan, L. Rachmawati, E. Rajabally and C. Quek, "Video Processing From
+> Electro-Optical Sensors for Object Detection and Tracking in a Maritime Environment: A Survey,"
+> *IEEE Transactions on Intelligent Transportation Systems*, vol. 18, no. 8, pp. 1993–2016, 2017.
+
+**What this repo contains from SMD:** only the illustration images in `docs/img/` (one source
+frame and its FLUX edits in the prompt-check screenshot, and FLUX edits of two further frames
+with their boxes drawn on), plus frame file names in `results/*.csv`. It contains **no dataset
+videos, frames or annotation files, and no trained weights**. To reproduce, download SMD from
+its authors. If you are a rights holder and want an image removed, please open an issue.
+
+(SeaShips, the alternative `--dataset seaships` path, was not used in any run here.)
