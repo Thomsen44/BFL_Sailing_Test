@@ -7,7 +7,7 @@ help a YOLO26 ship detector on real footage?
 This repo is the end-to-end answer from one person, one Colab GPU and one BFL API key: API
 integration, prompt design, an automatic fidelity check on every edit, and a controlled
 detection experiment. **Every number below comes from a run in this repo** and is copied from
-a CSV in `results/` (run: `notebooks/run_pipeline.ipynb`, `main` at `d647f70`, 2026-12-14).
+a CSV in `results/` (run: `notebooks/run_pipeline.ipynb`, `main` at `0a5cb75`, 2026-12-14).
 
 ![One SMD frame edited by FLUX.1 Kontext [pro] with the three prompts](docs/img/kontext_prompt_check.png)
 *Prompt check on one real frame (`MVI_0797_VIS_OB_f00000`). Night keeps the ship in place.
